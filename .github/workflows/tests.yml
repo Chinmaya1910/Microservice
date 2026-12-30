@@ -1,0 +1,22 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: cp .env.example .env
+      - run: docker compose up --build -d
+      - run: docker compose exec -T admin python manage.py test
+      - run: docker compose exec -T main python -m unittest
+      - run: python3 check_flow.py
+      - if: failure()
+        run: docker compose logs
